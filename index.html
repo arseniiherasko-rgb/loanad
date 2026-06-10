@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1628">
+<meta name="apple-mobile-web-app-title" content="Loan">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a1628'/%3E%3Cpath d='M50 90 L80 120 L130 70' stroke='%2360a5fa' stroke-width='14' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Personal Loan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg-base: #0a1628;
+    --bg-deep: #060b18;
+    --card-bg: rgba(20, 40, 70, 0.5);
+    --card-border: rgba(96, 165, 250, 0.2);
+    --primary: #3b82f6;
+    --primary-bright: #60a5fa;
+    --accent: #06b6d4;
+    --accent-bright: #22d3ee;
+    --text: #fff;
+    --text-soft: rgba(255, 255, 255, 0.7);
+    --text-muted: rgba(255, 255, 255, 0.4);
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    color: var(--text);
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+    background: var(--bg-deep);
+  }
+
+  .device-wrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #0a1628 0%, #02050d 100%);
+  }
+
+  .device {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-base);
+  }
+
+  @media (min-width: 600px) {
+    .device {
+      width: 390px;
+      height: 800px;
+      max-height: 95vh;
+      border-radius: 48px;
+      box-shadow: 0 0 0 11px #1a1a1a, 0 0 0 13px #2a2a2a, 0 30px 80px rgba(0,0,0,0.5), 0 15px 30px rgba(59, 130, 246, 0.15);
+    }
+    .device::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 30px;
+      background: #1a1a1a;
+      border-radius: 20px;
+      z-index: 100;
+      pointer-events: none;
+    }
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    animation: fadeIn 0.35s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ============ SCREEN 1: LOAN ============ */
+  .loan-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: calc(env(safe-area-inset-top, 0) + 36px) 22px calc(env(safe-area-inset-bottom, 0) + 28px);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, #0a1628 0%, #060b18 100%);
+  }
+  @media (min-width: 600px) {
+    .loan-page { padding-top: 70px; }
+  }
+
+  .loan-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(59, 130, 246, 0.2) 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(6, 182, 212, 0.18) 0%, transparent 40%);
+    pointer-events: none;
+  }
+
+  .loan-header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .loan-title {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    background: linear-gradient(135deg, #fff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+
+  .loan-tagline {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tagline-chip {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--text-soft);
+    background: rgba(96, 165, 250, 0.08);
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .loan-card {
+    position: relative;
+    z-index: 1;
+    background: var(--card-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--card-border);
+    border-radius: 28px;
+    padding: 26px 24px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .slider-section + .slider-section {
+    margin-top: 26px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .slider-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .slider-value {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1;
+    color: var(--primary-bright);
+    text-shadow: 0 0 24px rgba(96, 165, 250, 0.4);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .slider-value-unit {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-soft);
+    letter-spacing: 0;
+  }
+
+  .slider-wrap {
+    position: relative;
+    padding: 0 2px;
+  }
+
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(
+      to right,
+      var(--primary-bright) 0%,
+      var(--accent-bright) var(--fill, 0%),
+      rgba(255, 255, 255, 0.1) var(--fill, 0%)
+    );
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    background: #fff;
+    border: 4px solid var(--primary-bright);
+    border-radius: 50%;
+    cursor: grab;
+    box-shadow: 0 4px 16px rgba(96, 165, 250, 0.6);
+    transition: transform 0.15s ease;
+  }
+  .slider::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+    cursor: grabbing;
+  }
+  .slider::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    background: #fff;
+    border: 4px solid var(--primary-bright);
+    border-radius: 50%;
+    cursor: grab;
+    box-shadow: 0 4px 16px rgba(96, 165, 250, 0.6);
+  }
+
+  .slider-range {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    margin-top: 12px;
+    padding: 0 2px;
+  }
+
+  .flex-spacer { flex: 1; }
+
+  .submit-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 14px;
+  }
+
+  .submit-btn {
+    width: 82px;
+    height: 82px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 14px 36px rgba(59, 130, 246, 0.55),
+      0 0 0 8px rgba(59, 130, 246, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: all 0.2s cubic-bezier(.34, 1.56, .64, 1);
+    position: relative;
+  }
+
+  .submit-btn:active {
+    transform: scale(0.92);
+    box-shadow:
+      0 8px 20px rgba(59, 130, 246, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .submit-btn svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* ============ SCREEN 2: SCANNER ============ */
+  .scanner-page {
+    flex: 1;
+    position: relative;
+    background: #000;
+    overflow: hidden;
+  }
+
+  .camera-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+
+  .scan-topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: calc(env(safe-area-inset-top, 0) + 16px) 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 5;
+  }
+  @media (min-width: 600px) {
+    .scan-topbar { padding-top: 56px; }
+  }
+
+  .close-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .close-btn:active { transform: scale(0.9); background: rgba(0,0,0,0.75); }
+  .close-btn svg { width: 18px; height: 18px; }
+
+  .scan-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+    letter-spacing: 0.3px;
+  }
+
+  .topbar-spacer { width: 40px; }
+
+  /* Card frame - credit card proportions ~1.586:1 */
+  .card-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 290px;
+    height: 183px;
+    pointer-events: none;
+  }
+
+  .corner {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--accent-bright);
+    filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.6));
+    transition: filter 0.3s ease;
+  }
+  .corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; border-radius: 12px 0 0 0; }
+  .corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; border-radius: 0 12px 0 0; }
+  .corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; border-radius: 0 0 0 12px; }
+  .corner.br { bottom: 0; right: 0; border-left: none; border-top: none; border-radius: 0 0 12px 0; }
+
+  [data-state="scanning"] .corner {
+    animation: cornerPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes cornerPulse {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.6)); }
+    50%      { filter: drop-shadow(0 0 28px rgba(34, 211, 238, 1)); }
+  }
+
+  /* Scan line */
+  .scan-line {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--accent-bright) 50%, transparent 100%);
+    box-shadow: 0 0 20px var(--accent-bright), 0 0 40px rgba(34, 211, 238, 0.6);
+    top: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  [data-state="scanning"] .scan-line {
+    opacity: 1;
+    animation: scanMove 1.2s ease-in-out infinite;
+  }
+  @keyframes scanMove {
+    0%   { top: 10px; }
+    50%  { top: calc(100% - 12px); }
+    100% { top: 10px; }
+  }
+
+  .scan-hint {
+    position: absolute;
+    top: calc(50% + 115px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+  }
+  [data-state="success"] .scan-hint { opacity: 0; }
+  [data-state="success"] .card-frame { opacity: 0.3; }
+
+  /* Success notification */
+  .success-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  [data-state="success"] .success-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .success-card {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(20, 40, 70, 0.85);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(96, 165, 250, 0.25);
+    border-radius: 28px;
+    padding: 36px 28px 32px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    transform: scale(0.9);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(.34, 1.56, .64, 1), opacity 0.3s ease;
+  }
+  [data-state="success"] .success-card {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .success-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .success-close:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.2); }
+  .success-close svg { width: 14px; height: 14px; }
+
+  .success-check {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 22px;
+    box-shadow:
+      0 0 0 8px rgba(16, 185, 129, 0.18),
+      0 0 0 18px rgba(16, 185, 129, 0.08),
+      0 16px 36px rgba(16, 185, 129, 0.5);
+    animation: pop 0.6s cubic-bezier(.34, 1.56, .64, 1) backwards;
+  }
+  [data-state="success"] .success-check { animation-play-state: running; }
+  @keyframes pop {
+    0%   { opacity: 0; transform: scale(0.3) rotate(-30deg); }
+    60%  { transform: scale(1.1) rotate(5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .success-check svg {
+    width: 48px;
+    height: 48px;
+    color: #fff;
+  }
+
+  .success-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff;
+    letter-spacing: -0.2px;
+    margin-bottom: 12px;
+  }
+
+  .success-amount {
+    display: inline-block;
+    padding: 8px 18px;
+    background: rgba(96, 165, 250, 0.15);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    border-radius: 999px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary-bright);
+    text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+    letter-spacing: -0.3px;
+  }
+
+  .cam-error {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    background: #0a1628;
+    color: #fff;
+    text-align: center;
+    z-index: 20;
+  }
+  .cam-error.show { display: flex; }
+  .cam-error svg { width: 60px; height: 60px; color: #ef4444; margin-bottom: 20px; }
+  .cam-error h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .cam-error p { font-size: 14px; color: var(--text-soft); max-width: 280px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="device-wrap">
+  <div class="device">
+
+    <!-- SCREEN 1: Loan -->
+    <div class="screen active" id="screen-loan">
+      <div class="loan-page">
+        <div class="loan-header">
+          <div class="loan-title">Personal Loan</div>
+          <div class="loan-tagline">
+            <span class="tagline-chip">Quick approval</span>
+            <span class="tagline-chip">Flexible terms</span>
+            <span class="tagline-chip">Fast decision</span>
+          </div>
+        </div>
+
+        <div class="loan-card">
+          <div class="slider-section">
+            <div class="slider-label">Loan amount</div>
+            <div class="slider-value" id="amountValue">50,000</div>
+            <div class="slider-wrap">
+              <input type="range" class="slider" id="amountSlider" min="0" max="1000000" step="1000" value="50000">
+            </div>
+            <div class="slider-range">
+              <span>0</span>
+              <span>1,000,000</span>
+            </div>
+          </div>
+
+          <div class="slider-section">
+            <div class="slider-label">Term</div>
+            <div class="slider-value">
+              <span id="monthsValue">12</span>
+              <span class="slider-value-unit">months</span>
+            </div>
+            <div class="slider-wrap">
+              <input type="range" class="slider" id="monthsSlider" min="4" max="36" step="1" value="12">
+            </div>
+            <div class="slider-range">
+              <span>4 months</span>
+              <span>36 months</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-spacer"></div>
+
+        <div class="submit-wrap">
+          <button class="submit-btn" onclick="goToScanner()" aria-label="Submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: Scanner -->
+    <div class="screen" id="screen-scanner">
+      <div class="scanner-page" id="scannerRoot" data-state="ready">
+        <video class="camera-video" id="camVideo" autoplay playsinline muted></video>
+
+        <div class="scan-topbar">
+          <button class="close-btn" onclick="closeScanner()" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+          </button>
+          <div class="scan-title">Scan your card</div>
+          <div class="topbar-spacer"></div>
+        </div>
+
+        <div class="card-frame">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+          <div class="scan-line"></div>
+        </div>
+
+        <div class="scan-hint">Place your card inside the frame</div>
+
+        <!-- Success notification -->
+        <div class="success-overlay">
+          <div class="success-card">
+            <button class="success-close" onclick="closeSuccess()" aria-label="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+            </button>
+            <div class="success-check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div class="success-text">Money has been transferred to your account</div>
+            <div class="success-amount" id="successAmount">50,000</div>
+          </div>
+        </div>
+
+        <div class="cam-error" id="camError">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l22 22"/><path d="M21 21H3a2 2 0 0 1-2-2V5"/><path d="M23 19V7a2 2 0 0 0-2-2h-6"/><circle cx="12" cy="13" r="4"/></svg>
+          <h3>Camera unavailable</h3>
+          <p id="camErrorMsg">Please allow camera access in your browser settings and reload the page. iOS requires Safari and HTTPS.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ============================================
+  // STATE
+  // ============================================
+  let stream = null;
+  let scanTimeouts = [];
+  let currentAmount = 50000;
+  let currentMonths = 12;
+
+  const amountSlider = document.getElementById("amountSlider");
+  const monthsSlider = document.getElementById("monthsSlider");
+  const amountValue  = document.getElementById("amountValue");
+  const monthsValue  = document.getElementById("monthsValue");
+  const successAmount = document.getElementById("successAmount");
+
+  // ============================================
+  // FORMATTING
+  // ============================================
+  function formatNum(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  // ============================================
+  // SLIDERS
+  // ============================================
+  function updateSliderFill(slider) {
+    const min = parseFloat(slider.min);
+    const max = parseFloat(slider.max);
+    const val = parseFloat(slider.value);
+    const fill = ((val - min) / (max - min)) * 100;
+    slider.style.setProperty("--fill", fill + "%");
+  }
+
+  function updateAmount() {
+    currentAmount = parseFloat(amountSlider.value);
+    amountValue.textContent = formatNum(currentAmount);
+    updateSliderFill(amountSlider);
+  }
+
+  function updateMonths() {
+    currentMonths = parseInt(monthsSlider.value);
+    monthsValue.textContent = currentMonths;
+    updateSliderFill(monthsSlider);
+  }
+
+  amountSlider.addEventListener("input", updateAmount);
+  monthsSlider.addEventListener("input", updateMonths);
+
+  // Init sliders
+  updateAmount();
+  updateMonths();
+
+  // ============================================
+  // NAVIGATION
+  // ============================================
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  function setState(newState) {
+    document.getElementById("scannerRoot").dataset.state = newState;
+  }
+
+  // ============================================
+  // SCANNER FLOW
+  // ============================================
+  async function goToScanner() {
+    showScreen("screen-scanner");
+    setState("ready");
+    document.getElementById("camError").classList.remove("show");
+    successAmount.textContent = formatNum(currentAmount);
+
+    // Start camera
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" },
+          width:  { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
+        audio: false
+      });
+      const video = document.getElementById("camVideo");
+      video.srcObject = stream;
+      try { await video.play(); } catch (e) {}
+    } catch (err) {
+      console.error("Camera error:", err);
+      const errEl = document.getElementById("camError");
+      const msgEl = document.getElementById("camErrorMsg");
+      if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+        msgEl.textContent = "Camera access was denied. Please allow camera permission in your browser settings and try again.";
+      } else if (err.name === "NotFoundError") {
+        msgEl.textContent = "No camera was found on this device.";
+      } else if (location.protocol !== "https:" && location.hostname !== "localhost") {
+        msgEl.textContent = "Camera requires HTTPS. Please open this page over a secure connection (e.g. GitHub Pages).";
+      } else {
+        msgEl.textContent = "Could not access camera. Please use Safari on iPhone and reload the page.";
+      }
+      errEl.classList.add("show");
+    }
+
+    // Scan sequence: 1s delay → 2s scanning → success
+    clearScanTimeouts();
+    scanTimeouts.push(setTimeout(() => setState("scanning"), 1000));
+    scanTimeouts.push(setTimeout(() => setState("success"),  3000));
+  }
+
+  function clearScanTimeouts() {
+    scanTimeouts.forEach(clearTimeout);
+    scanTimeouts = [];
+  }
+
+  function stopCamera() {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    const video = document.getElementById("camVideo");
+    if (video) video.srcObject = null;
+  }
+
+  function closeScanner() {
+    clearScanTimeouts();
+    stopCamera();
+    setState("ready");
+    showScreen("screen-loan");
+  }
+
+  function closeSuccess() {
+    closeScanner();
+  }
+
+  window.addEventListener("pagehide", () => { clearScanTimeouts(); stopCamera(); });
+  window.addEventListener("beforeunload", () => { clearScanTimeouts(); stopCamera(); });
+</script>
+</body>
+</html>
